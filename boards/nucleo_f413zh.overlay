@@ -1,0 +1,100 @@
+
+/{
+    chosen {
+		zephyr,display = &display;
+	};
+
+	ramdisk:ramdisk{
+		compatible = "zephyr,ram-disk";
+		disk-name="RAM";
+		sector-size=<512>;
+		sector-count=<1000>;
+	};
+    dbi:dbi{
+        compatible="zephyr,mipi-dbi-spi";
+        #address-cells=<1>;
+        #size-cells=<0>;
+        spi-dev=<&spi1>;
+        dc-gpios = < &gpiod 14 GPIO_ACTIVE_HIGH>;
+        reset-gpios= <&gpiof 12 GPIO_ACTIVE_LOW>;
+        write-only;
+        clock-frequency = < 50000000 >;
+        
+        display:display@0{
+           compatible = "sitronix,st7735r";
+            reg = <0>;
+            mipi-max-frequency = <50000000>;
+			mipi-mode = "MIPI_DBI_MODE_SPI_4WIRE";
+			reg = <0>;
+			width = <128>;
+            inversion-on;
+        
+			height = <160>;
+			x-offset = <2>;
+			y-offset = <1>;
+			gamctrp1 = [02 1C 07 12 37 32 29 2D 29 25 2B 39 00 01 03 10];
+			gamctrn1 = [03 1D 07 06 2E 2C 29 2D 2E 2E 37 3F 00 00 02 10];
+			colmod = <5>;
+			/* Set D3 (RGB) bit to 1. LV_COLOR_16_SWAP is enabled by default */
+			madctl = <216>; /* Set to <120> to rotate the image 180 degrees. */
+			caset = [00 01 00 a0];
+			raset = [00 1a 00 69];
+        };
+        
+    };
+};
+
+&spi1{
+    cs-gpios =<&gpiod 15 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+    status = "okay";
+};
+
+&usart3{
+    pinctrl-0= <&usart3_rx_pc11 &usart3_tx_pc10>;
+};
+
+&timers3 {
+	status="okay";
+    screen_bl:pwm {
+        status = "okay";
+		pinctrl-names="default";
+		pinctrl-0=<&tim3_ch1_pb4>;
+    };
+};
+
+
+
+
+&clk_hse {
+	/delete-property/ hse-bypass;
+	status = "disabled";
+};
+
+&pll {
+	clocks = <&clk_hsi>;
+	div-m = <8>;
+	mul-n = <96>;
+	div-p = <2>;
+	div-q = <2>;
+};
+
+&clk_hsi {
+	status = "okay";
+};
+
+&rcc {
+	clocks = <&pll>;
+	clock-frequency = <DT_FREQ_M(96)>;
+	ahb-prescaler = <1>;
+	apb1-prescaler = <2>;
+	apb2-prescaler = <2>;
+	undershoot-prevention;
+};
+
+&usart6 {
+	status = "disabled";
+};
+
+&rtc {
+	status = "okay";
+};
